@@ -112,7 +112,7 @@ fun createVersionString(): String {
     val builder = StringBuilder()
 
     builder.append(BuildConfig.MOD_VERSION)
-    builder.append("+forge").append(BuildConfig.MINECRAFT_VERSION)
+    builder.append("+forge-").append(BuildConfig.MINECRAFT_VERSION)
 
     return builder.toString()
 }
