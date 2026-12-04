@@ -2,7 +2,7 @@ object BuildConfig {
     val FABRIC_LOADER_VERSION: String = "0.19.5"
 
     // https://semver.org/
-    var MOD_VERSION: String = "1.4.0"
+    var MOD_VERSION: String = "1.4.1"
 
     // Minecraft versions to build are listed in settings.gradle.kts
     // 컴파일 결과(바이트코드)가 같은 버전끼리 묶어 그룹의 가장 낮은 버전으로 빌드한다
