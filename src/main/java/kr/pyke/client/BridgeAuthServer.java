@@ -17,7 +17,7 @@ public class BridgeAuthServer {
                 server.stop(0);
             }
 
-            server = HttpServer.create(new InetSocketAddress(PORT), 0);
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
             server.createContext("/callback", exchange -> {
                 String query = exchange.getRequestURI().getQuery();
                 String code = null;

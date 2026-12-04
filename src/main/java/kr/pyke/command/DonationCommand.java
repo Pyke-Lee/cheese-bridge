@@ -132,7 +132,7 @@ public class DonationCommand {
     private static int executeLinkCheck(CommandContext<CommandSourceStack> ctx) {
         try {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
-            LinkCheckCollector.start(player.server, player);
+            LinkCheckCollector.start(ctx.getSource().getServer(), player);
             return 1;
         }
         catch (Exception e) {
