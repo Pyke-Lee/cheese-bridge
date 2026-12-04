@@ -21,7 +21,11 @@ object BuildConfig {
         val JAVA_VERSION: Int,
         val FABRIC_API_VERSION: String,
         val MINECRAFT_VERSION_RANGE: String = MINECRAFT_VERSION // range: ">=1.20 <=1.20.1"
-    )
+    ) {
+        // 파일명용 표기: ">=1.20.5 <=1.21.4" → "1.20.5-1.21.4", 단일 버전은 그대로
+        val VERSION_LABEL: String = Regex(""">=(\S+) <=(\S+)""").matchEntire(MINECRAFT_VERSION_RANGE)
+            ?.let { "${it.groupValues[1]}-${it.groupValues[2]}" } ?: MINECRAFT_VERSION
+    }
 }
 
 plugins {
@@ -118,7 +122,7 @@ fun createVersionString(): String {
     val builder = StringBuilder()
 
     builder.append(BuildConfig.MOD_VERSION)
-    builder.append("+mc").append(target.MINECRAFT_VERSION)
+    builder.append("+fabric-").append(target.VERSION_LABEL)
 
     return builder.toString()
 }
