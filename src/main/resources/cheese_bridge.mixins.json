@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "kr.pyke.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"EntitySelectorParserMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

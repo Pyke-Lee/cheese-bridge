@@ -12,6 +12,9 @@ A Minecraft mod that integrates Chzzk and Soop donations with the game in real-t
 '''
 logoFile = "assets/cheese_bridge/icon.png"
 
+[[mixins]]
+config = "cheese_bridge.mixins.json"
+
 [[dependencies.cheese_bridge]]
 modId = "neoforge"
 type = "required"

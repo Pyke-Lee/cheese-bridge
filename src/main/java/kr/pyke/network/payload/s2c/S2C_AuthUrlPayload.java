@@ -28,7 +28,8 @@ public record S2C_AuthUrlPayload(String url, String platformName) implements Mod
         CheeseBridgePacket.sendToPlayer(player, payload);
     }
 
-    public static void handle(S2C_AuthUrlPayload payload, Minecraft client) {
+    public static void handle(S2C_AuthUrlPayload payload) {
+        Minecraft client = Minecraft.getInstance();
         client.execute(() -> IntegrationCommand.startAuthProcess(payload.url(), payload.platformName()));
     }
 }

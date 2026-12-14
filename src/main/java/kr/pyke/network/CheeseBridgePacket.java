@@ -8,13 +8,14 @@ import kr.pyke.network.payload.c2s.C2S_RequestRefreshPayload;
 import kr.pyke.network.payload.s2c.S2C_AuthUrlPayload;
 import kr.pyke.network.payload.s2c.S2C_CheckLinkPayload;
 import kr.pyke.network.payload.s2c.S2C_FinalTokenPayload;
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.HandlerThread;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.function.Consumer;
 
 public class CheeseBridgePacket {
     private static final String PROTOCOL_VERSION = "1";
@@ -24,11 +25,6 @@ public class CheeseBridgePacket {
     @FunctionalInterface
     public interface ServerHandler<T> {
         void handle(T payload, MinecraftServer server, ServerPlayer player);
-    }
-
-    @FunctionalInterface
-    public interface ClientHandler<T> {
-        void handle(T payload, Minecraft client);
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -64,7 +60,7 @@ public class CheeseBridgePacket {
         });
     }
 
-    private static <T extends ModPayload> void registerS2C(PayloadRegistrar registrar, PayloadType<T> type, ClientHandler<T> handler) {
-        registrar.playToClient(type.type(), type.codec(), (payload, context) -> handler.handle(payload, Minecraft.getInstance()));
+    private static <T extends ModPayload> void registerS2C(PayloadRegistrar registrar, PayloadType<T> type, Consumer<T> handler) {
+        registrar.playToClient(type.type(), type.codec(), (payload, context) -> handler.accept(payload));
     }
 }

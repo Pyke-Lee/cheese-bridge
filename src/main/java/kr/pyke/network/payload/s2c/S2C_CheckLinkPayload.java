@@ -27,7 +27,8 @@ public record S2C_CheckLinkPayload(String requestId) implements ModPayload {
         CheeseBridgePacket.sendToPlayer(player, payload);
     }
 
-    public static void handle(S2C_CheckLinkPayload payload, Minecraft client) {
+    public static void handle(S2C_CheckLinkPayload payload) {
+        Minecraft client = Minecraft.getInstance();
         client.execute(() -> LinkCheckClient.runCheck(payload.requestId()));
     }
 }
