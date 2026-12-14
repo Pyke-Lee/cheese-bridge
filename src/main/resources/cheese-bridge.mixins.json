@@ -4,6 +4,7 @@
 	"package": "kr.pyke.mixin",
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
+		"EntitySelectorParserMixin"
 	],
 	"client": [
 	],

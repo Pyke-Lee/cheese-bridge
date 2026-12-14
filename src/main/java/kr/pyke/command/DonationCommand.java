@@ -3,6 +3,7 @@ package kr.pyke.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import kr.pyke.CheeseBridge;
 import kr.pyke.config.CheeseBridgeConfig;
@@ -18,7 +19,6 @@ import kr.pyke.util.DonationLogger;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,8 +28,8 @@ import net.minecraft.server.permissions.PermissionLevel;
 *///?}
 
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 public class DonationCommand {
     private DonationCommand() { }
@@ -38,18 +38,20 @@ public class DonationCommand {
         dispatcher.register(Commands.literal("후원")
             .requires(DonationCommand::isGameMaster)
             .then(Commands.argument("targets", EntityArgument.players())
+                .then(Commands.literal("치지직").then(donationAmount(ctx -> PLATFORM.CHZZK)))
+                .then(Commands.literal("숲").then(donationAmount(ctx -> PLATFORM.SOOP)))
+                // 기존 "치지직" / "숲" (따옴표) 입력 호환
                 .then(Commands.argument("platform", StringArgumentType.string())
-                    .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(List.of("\"치지직\"", "\"숲\""), builder))
-                    .then(Commands.argument("donationAmount", IntegerArgumentType.integer(0))
-                        .executes(DonationCommand::executeManualDonation)
-                    )
+                    .then(donationAmount(ctx -> StringArgumentType.getString(ctx, "platform").equals("숲") ? PLATFORM.SOOP : PLATFORM.CHZZK))
                 )
             )
         );
 
         dispatcher.register(Commands.literal("후원연동")
+            .then(Commands.literal("치지직").executes(ctx -> executeConnect(ctx.getSource(), PLATFORM.CHZZK)))
+            .then(Commands.literal("숲").executes(ctx -> executeConnect(ctx.getSource(), PLATFORM.SOOP)))
+            // 기존 "치지직" / "숲" (따옴표) 입력 호환
             .then(Commands.argument("platform", StringArgumentType.string())
-                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(List.of("\"치지직\"", "\"숲\""), builder))
                 .executes(DonationCommand::executeIntegrationConnect)
             )
         );
@@ -68,16 +70,19 @@ public class DonationCommand {
         //?}
     }
 
-    private static int executeManualDonation(CommandContext<CommandSourceStack> ctx) {
+    private static RequiredArgumentBuilder<CommandSourceStack, Integer> donationAmount(Function<CommandContext<CommandSourceStack>, PLATFORM> platform) {
+        return Commands.argument("donationAmount", IntegerArgumentType.integer(0))
+            .executes(ctx -> executeManualDonation(ctx, platform.apply(ctx)));
+    }
+
+    private static int executeManualDonation(CommandContext<CommandSourceStack> ctx, PLATFORM platformTag) {
         try {
             Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
-            String platformArg = StringArgumentType.getString(ctx, "platform");
             int amount = IntegerArgumentType.getInteger(ctx, "donationAmount");
 
             CommandSourceStack source = ctx.getSource();
             ServerPlayer player = source.getPlayerOrException();
             String managerName = player.getName().getString();
-            PLATFORM platformTag = platformArg.equals("숲") ? PLATFORM.SOOP : PLATFORM.CHZZK;
 
             for (ServerPlayer target : targets) {
                 String targetName = target.getDisplayName().getString();

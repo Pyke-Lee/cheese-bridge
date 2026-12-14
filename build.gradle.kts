@@ -2,7 +2,7 @@ object BuildConfig {
     val FABRIC_LOADER_VERSION: String = "0.19.5"
 
     // https://semver.org/
-    var MOD_VERSION: String = "1.4.1"
+    var MOD_VERSION: String = "1.4.2"
 
     // Minecraft versions to build are listed in settings.gradle.kts
     // 컴파일 결과(바이트코드)가 같은 버전끼리 묶어 그룹의 가장 낮은 버전으로 빌드한다
@@ -22,9 +22,8 @@ object BuildConfig {
         val FABRIC_API_VERSION: String,
         val MINECRAFT_VERSION_RANGE: String = MINECRAFT_VERSION // range: ">=1.20 <=1.20.1"
     ) {
-        // 파일명용 표기: ">=1.20.5 <=1.21.4" → "1.20.5-1.21.4", 단일 버전은 그대로
-        val VERSION_LABEL: String = Regex(""">=(\S+) <=(\S+)""").matchEntire(MINECRAFT_VERSION_RANGE)
-            ?.let { "${it.groupValues[1]}-${it.groupValues[2]}" } ?: MINECRAFT_VERSION
+        // 파일명용 표기: 여러 버전을 묶은 대상은 "시작버전+", 단일 버전은 그대로
+        val VERSION_LABEL: String = if (MINECRAFT_VERSION_RANGE == MINECRAFT_VERSION) MINECRAFT_VERSION else "$MINECRAFT_VERSION+"
     }
 }
 
