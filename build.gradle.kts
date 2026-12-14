@@ -8,7 +8,7 @@ object BuildConfig {
     val PARCHMENT_VERSION: String = "2023.09.03"
 
     // https://semver.org/
-    var MOD_VERSION: String = "1.4.1"
+    var MOD_VERSION: String = "1.4.2"
 }
 
 plugins {
@@ -51,6 +51,11 @@ legacyForge {
     }
 }
 
+mixin {
+    add(sourceSets.main.get(), "cheese_bridge.refmap.json")
+    config("cheese_bridge.mixins.json")
+}
+
 // Libraries bundled into the mod jar (Jar-in-Jar). Gson is already provided by Minecraft.
 val bundledLibraries: List<String> = listOf(
     "io.socket:socket.io-client:1.0.2",
@@ -68,6 +73,9 @@ dependencies {
         "additionalRuntimeClasspath"(library)
     }
 
+    // Generates the mixin refmap (Mojang names -> SRG)
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
+
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -84,6 +92,10 @@ tasks {
         filesMatching(listOf("META-INF/mods.toml")) {
             expand(propertiesMap)
         }
+    }
+
+    jar {
+        manifest.attributes("MixinConfigs" to "cheese_bridge.mixins.json")
     }
 
     // reobfJar (SRG) is the jar to distribute; the plain jar is moved to build/devlibs
