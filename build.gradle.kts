@@ -6,10 +6,12 @@ object BuildConfig {
 
     // Minecraft versions to build are listed in settings.gradle.kts
     // 컴파일 결과(바이트코드)가 같은 버전끼리 묶어 그룹의 가장 낮은 버전으로 빌드한다
+    // 1.20.1(Forge)과 1.21.1(NeoForge)은 Sinytra Connector로도 돌아가므로, 그쪽 Fabric Loader(0.16.x)와
+    // Forgified Fabric API에서 막히지 않게 최소 요구 버전을 낮춘다 (CueKit·옛 1.20.1 브랜치와 같은 값)
     val TARGETS: Map<String, Target> = listOf(
-        Target("1.20.1", 17, "0.92.12+1.20.1"),
+        Target("1.20.1", 17, "0.92.6+1.20.1", loaderMin = "0.16.4"),
         Target("1.20.2", 17, "0.91.6+1.20.2", ">=1.20.2 <=1.20.4"),
-        Target("1.20.5", 21, "0.97.8+1.20.5", ">=1.20.5 <=1.21.4"),
+        Target("1.20.5", 21, "0.97.8+1.20.5", ">=1.20.5 <=1.21.4", loaderMin = "0.16.4"),
         Target("1.21.5", 21, "0.128.2+1.21.5", ">=1.21.5 <=1.21.10"),
         Target("1.21.11", 21, "0.141.6+1.21.11"),
         Target("26.1", 25, "0.145.1+26.1", ">=26.1 <=26.2"),
@@ -20,7 +22,10 @@ object BuildConfig {
         val MINECRAFT_VERSION: String,
         val JAVA_VERSION: Int,
         val FABRIC_API_VERSION: String,
-        val MINECRAFT_VERSION_RANGE: String = MINECRAFT_VERSION // range: ">=1.20 <=1.20.1"
+        val MINECRAFT_VERSION_RANGE: String = MINECRAFT_VERSION, // range: ">=1.20 <=1.20.1"
+        // fabric.mod.json에 적는 최소 요구 버전 (빌드에 쓰는 버전보다 낮출 수 있다)
+        val loaderMin: String = FABRIC_LOADER_VERSION,
+        val fabricApiMin: String = FABRIC_API_VERSION.substringBefore("+")
     ) {
         // 파일명용 표기: 여러 버전을 묶은 대상은 "시작버전+", 단일 버전은 그대로
         val VERSION_LABEL: String = if (MINECRAFT_VERSION_RANGE == MINECRAFT_VERSION) MINECRAFT_VERSION else "$MINECRAFT_VERSION+"
@@ -86,8 +91,8 @@ tasks {
             "version" to version,
             "java_version" to target.JAVA_VERSION,
             "minecraft_version" to target.MINECRAFT_VERSION_RANGE,
-            "fabric_loader_version" to BuildConfig.FABRIC_LOADER_VERSION,
-            "fabric_api_version" to target.FABRIC_API_VERSION
+            "fabric_loader_version" to target.loaderMin,
+            "fabric_api_version" to target.fabricApiMin
         )
         inputs.properties(propertiesMap)
         filesMatching(listOf("fabric.mod.json", "*.mixins.json")) {
