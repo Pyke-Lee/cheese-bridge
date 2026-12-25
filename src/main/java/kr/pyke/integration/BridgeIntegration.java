@@ -47,6 +47,21 @@ public class BridgeIntegration {
         return null;
     }
 
+    // 토큰 응답 전문에는 토큰이 들어 있을 수 있으므로 로그에는 오류 필드만 골라 남긴다
+    public static String describeTokenError(String jsonResponse) {
+        try {
+            JsonObject json = GSON.fromJson(jsonResponse, JsonObject.class);
+            StringBuilder builder = new StringBuilder();
+
+            for (String key : new String[]{ "code", "result", "error", "message", "msg", "error_description" }) {
+                if (json.has(key)) { builder.append(key).append('=').append(json.get(key)).append(' '); }
+            }
+
+            return builder.isEmpty() ? "오류 정보 없음" : builder.toString().trim();
+        }
+        catch (Exception e) { return "JSON 형식이 아닌 응답"; }
+    }
+
     public static String exchangeCodeForToken(PLATFORM platform, String authCode, String authState) {
         try {
             String url = "";
@@ -80,7 +95,7 @@ public class BridgeIntegration {
                 .build();
 
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
-            CheeseBridge.LOGGER.info("[{}] 토큰 응답: {}", platform, response.body());
+            CheeseBridge.LOGGER.info("[{}] 토큰 응답 수신 (HTTP {})", platform, response.statusCode());
             return response.body();
         }
         catch (Exception e) {
