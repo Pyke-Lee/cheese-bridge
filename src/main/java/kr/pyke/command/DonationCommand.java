@@ -1,6 +1,7 @@
 package kr.pyke.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -26,22 +27,28 @@ import net.minecraft.server.level.ServerPlayer;
 /*import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 *///?}
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.server.permissions.PermissionCheck;
+*///?}
 
 import java.util.Collection;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class DonationCommand {
     private DonationCommand() { }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, Commands.CommandSelection selection) {
         dispatcher.register(Commands.literal("후원")
-            .requires(DonationCommand::isGameMaster)
+            .requires(gameMaster())
             .then(Commands.argument("targets", EntityArgument.players())
                 .then(Commands.literal("치지직").then(donationAmount(ctx -> PLATFORM.CHZZK)))
                 .then(Commands.literal("숲").then(donationAmount(ctx -> PLATFORM.SOOP)))
                 // 기존 "치지직" / "숲" (따옴표) 입력 호환
-                .then(Commands.argument("platform", StringArgumentType.string())
+                .then(Commands.argument("platform", stringArgument())
                     .then(donationAmount(ctx -> StringArgumentType.getString(ctx, "platform").equals("숲") ? PLATFORM.SOOP : PLATFORM.CHZZK))
                 )
             )
@@ -51,27 +58,47 @@ public class DonationCommand {
             .then(Commands.literal("치지직").executes(ctx -> executeConnect(ctx.getSource(), PLATFORM.CHZZK)))
             .then(Commands.literal("숲").executes(ctx -> executeConnect(ctx.getSource(), PLATFORM.SOOP)))
             // 기존 "치지직" / "숲" (따옴표) 입력 호환
-            .then(Commands.argument("platform", StringArgumentType.string())
+            .then(Commands.argument("platform", stringArgument())
                 .executes(DonationCommand::executeIntegrationConnect)
             )
         );
 
         dispatcher.register(Commands.literal("연동확인")
-            .requires(DonationCommand::isGameMaster)
+            .requires(gameMaster())
             .executes(DonationCommand::executeLinkCheck)
         );
     }
 
-    private static boolean isGameMaster(CommandSourceStack source) {
-        //? if >=1.21.11 {
-        /*return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(2)));
+    // 26.4 부터 명령어 트리가 코덱으로 직렬화되어, 권한 검사와 인자 타입에 마인크래프트 쪽 클래스를 써야 한다
+    // (Brigadier 타입이나 람다를 그대로 넘기면 컴파일은 되지만 월드 로드 시 크래시)
+    private static Predicate<CommandSourceStack> gameMaster() {
+        //? if >=26.4 {
+        /*return Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.byId(2))));
+        *///?} else if >=1.21.11 {
+        /*return source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(2)));
         *///?} else {
-        return source.hasPermission(2);
+        return source -> source.hasPermission(2);
+        //?}
+    }
+
+    private static ArgumentType<String> stringArgument() {
+        //? if >=26.4 {
+        /*return StringArgument.string();
+        *///?} else {
+        return StringArgumentType.string();
+        //?}
+    }
+
+    private static ArgumentType<Integer> amountArgument() {
+        //? if >=26.4 {
+        /*return IntegerArgument.integer(0);
+        *///?} else {
+        return IntegerArgumentType.integer(0);
         //?}
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Integer> donationAmount(Function<CommandContext<CommandSourceStack>, PLATFORM> platform) {
-        return Commands.argument("donationAmount", IntegerArgumentType.integer(0))
+        return Commands.argument("donationAmount", amountArgument())
             .executes(ctx -> executeManualDonation(ctx, platform.apply(ctx)));
     }
 

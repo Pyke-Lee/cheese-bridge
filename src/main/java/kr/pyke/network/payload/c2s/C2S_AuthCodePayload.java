@@ -49,7 +49,7 @@ public record C2S_AuthCodePayload(String code, String state, String platformName
                     CheeseBridge.LOGGER.info("[인증] {} 토큰 발급 및 저장 완료!", platform);
                 }
                 else {
-                    CheeseBridge.LOGGER.error("[인증] 토큰 발급 실패 (응답 내용): {}", jsonResponse);
+                    CheeseBridge.LOGGER.error("[인증] 토큰 발급 실패: {}", BridgeIntegration.describeTokenError(jsonResponse));
                 }
             }
         });

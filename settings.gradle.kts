@@ -19,7 +19,7 @@ plugins {
 stonecutter {
     create(rootProject) {
         // Every version listed here must have a matching entry in BuildConfig.TARGETS (build.gradle.kts)
-        versions("1.20.1", "1.20.2", "1.20.5", "1.21.5", "1.21.11", "26.1", "26.3")
+        versions("1.20.1", "1.20.2", "1.20.5", "1.21", "1.21.5", "1.21.11", "26.1", "26.3", "26.4")
         vcsVersion = "1.20.1"
     }
 }

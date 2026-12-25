@@ -88,16 +88,17 @@ public class BridgeDataState extends SavedData {
     }
 
     //? if <1.21.5 {
+    // 코덱 오류 메시지(err)에는 저장된 토큰 원문이 섞여 나올 수 있어 로그에 남기지 않는다
     private static BridgeDataState fromTag(CompoundTag tag) {
         if (!tag.contains(NBT_KEY)) { return new BridgeDataState(); }
 
         DataResult<List<TokenEntry>> result = ENTRIES_CODEC.parse(NbtOps.INSTANCE, tag.get(NBT_KEY));
-        return fromEntries(result.resultOrPartial(err -> CheeseBridge.LOGGER.error("[DataState] 로드 실패: {}", err)).orElse(List.of()));
+        return fromEntries(result.resultOrPartial(err -> CheeseBridge.LOGGER.error("[DataState] 연동 정보를 일부 또는 전부 불러오지 못했습니다.")).orElse(List.of()));
     }
 
     private CompoundTag toTag(CompoundTag compoundTag) {
         DataResult<Tag> result = ENTRIES_CODEC.encodeStart(NbtOps.INSTANCE, toEntries());
-        result.resultOrPartial(err -> CheeseBridge.LOGGER.error("[DataState] 저장 실패: {}", err))
+        result.resultOrPartial(err -> CheeseBridge.LOGGER.error("[DataState] 연동 정보를 일부 또는 전부 저장하지 못했습니다."))
             .ifPresent(encoded -> compoundTag.put(NBT_KEY, encoded));
 
         return compoundTag;
