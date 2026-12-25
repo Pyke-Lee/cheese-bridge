@@ -8,7 +8,7 @@ object BuildConfig {
     val PARCHMENT_VERSION: String = "2023.09.03"
 
     // https://semver.org/
-    var MOD_VERSION: String = "1.4.3"
+    var MOD_VERSION: String = "1.5.0"
 }
 
 plugins {

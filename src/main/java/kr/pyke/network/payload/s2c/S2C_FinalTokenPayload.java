@@ -25,7 +25,7 @@ public record S2C_FinalTokenPayload(String accessToken, String platformName) {
 
     public static void handle(S2C_FinalTokenPayload payload) {
         Minecraft client = Minecraft.getInstance();
-        CheeseBridge.LOGGER.info("[디버그] 클라이언트: 토큰 패킷 도착함! -> {} (Platform: {})", payload.accessToken(), payload.platformName());
+        CheeseBridge.LOGGER.info("[인증] 서버에서 {} 토큰을 받았습니다.", payload.platformName());
         client.execute(() -> {
             PLATFORM platform = PLATFORM.valueOf(payload.platformName());
 
